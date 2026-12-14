@@ -127,7 +127,6 @@ const template = flow
     'HRチャットの資料</a>',
     chatLive ? 'HRチャット</a>' : 'HRチャットの資料</a>',
   )
-  .replace('LOGO_SLOT', '<!-- approved-logos -->')
   .replace('APPLICANTS', results.applicants)
   .replace('BOOKED', results.booked)
   .replace('HIRED', results.hired)
