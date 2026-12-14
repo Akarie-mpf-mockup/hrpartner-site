@@ -27,7 +27,14 @@ for (const [page, [label, description]] of Object.entries(pages)) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="${base}favicon.svg">
-<link rel="stylesheet" href="${base}site.css">
+<link rel="stylesheet" href="${base}${page ? 'site' : 'flow'}.css">
+${
+  page
+    ? ''
+    : `<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&amp;family=Noto+Sans+JP:wght@400;500;700&amp;family=Inter+Tight:wght@500;700;800&amp;display=swap" rel="stylesheet">
+<script defer src="./flow.js"></script>`
+}
 <title>${title}</title>
 <meta name="description" content="${description}">
 <link rel="canonical" href="${url}">
