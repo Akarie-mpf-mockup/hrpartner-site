@@ -2,29 +2,15 @@
 
 HRパートナーのサービスサイト。公開先 **https://hrpartner.robottte.com/**
 
-## 構成
+## 12月改修案
 
-React 18 + Vite 5（プレーンCSS）。`Akarie-mpf-mockup/robottte-site` の構成に合わせています
-（`src/components/` にセクション単位で分割、`public/` に CNAME・robots.txt・sitemap.xml・.nojekyll）。
-CSS のトークン（配色・フォント）は `robottte-site/src/index.css` を踏襲。
+採用責任者が、応募経路ごとの数字をどう読み、何を外部に任せるかを検討するサイト。
+React 18 と Vite 5 で制作。開発中は src/main.jsx から表示し、公開用ビルドは scripts/build.mjs で同じ src/Site.jsx をページごとの静的HTMLに変換する。本文、FAQ、ページ内移動はJavaScript不要。サイトマップも同じページ一覧から生成する。旧 App.jsx 以下は今回のビルドに含めない。
 
-```
-src/
-├── App.jsx              セクションの並び
-├── index.css            トークンと共通クラス
-└── components/
-    ├── Nav.jsx          追従ナビ
-    ├── Hero.jsx         ファーストビュー
-    ├── Forms.jsx        採用を外に頼む4つの形
-    ├── Partner.jsx      できること（当方が持つ／御社にお願いする・毎月やること）
-    ├── Method.jsx       調べ方①〜⑫
-    ├── Chat.jsx         併せて：HRチャット（※従の扱い）
-    ├── Flow.jsx         進め方
-    ├── Pricing.jsx      費用（月額3万円〜のみ表示）
-    ├── Faq.jsx          よくある質問
-    ├── Contact.jsx      お問い合わせ
-    └── Footer.jsx
-```
+- src/offer.js でサービス内容・費用・診断の説明を更新する。12月の紹介資料改修版11頁に合わせて個別見積もりとし、12頁の試算や個社の提案価格を共通条件にしない。
+- 事例掲載の許諾が取れるまでは架空例と明示し、実績と区別する。
+- 資料請求は共通フォーム。配布版の更新は別管理。診断と費用の相談はメールで受け付ける。送信成功を検出できないためサイト内に完了画面を表示しない。
+- HRチャットの本番公開と到達確認後に限り、ビルド時の VITE_HRCHAT_LIVE=true でリンクを切り替える。既定では共通フォームを案内する。旧 #chat も残す。
 
 ## 開発
 
@@ -46,26 +32,3 @@ npm run build    # dist/ を生成
 | CNAME | `hrpartner` | `akarie-mpf-mockup.github.io.` |
 
 `robottte.com` の apex の A レコードは触りません（コーポレートサイト用）。
-
-## 文言のルール（守ること）
-
-Vault の `0_メニューと価格_松竹梅_20260731.md:158-163` と共通スライドの規律をそのまま適用しています。
-
-1. ◎○△×を使わない。他社をネガティブに書かない
-2. 他社の金額・契約条件は載せない（出典が取れていないため）
-3. 効果を保証しない
-4. 数字には出典と取得日を付ける
-5. 「Googleに載らない」と断定しない
-6. **導入事例・お客様の声は書かない**（契約実績がまだないため）
-7. 価格は「月額30,000円から」だけ。松竹梅の全表・オプション・上限額は出さない
-
-## 未決（コード内の TODO と対応）
-
-- GA4 の測定ID（`index.html`）
-- HRチャット ウィジェットの ndrkey（`index.html`）
-- 問い合わせフォームの送信先（`Contact.jsx`／暫定で mailto）
-- 会社概要・プライバシーポリシー・特商法（`Footer.jsx`）
-- HRチャットの費用を出すか（`Pricing.jsx`）
-
-設計の正典は Vault の
-`💦A.実務/HRP.HRパートナー/サービスサイト/01_コンセプトとページ構成_20260802.md`。

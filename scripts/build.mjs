@@ -1,0 +1,59 @@
+import { build } from 'vite'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { writeFileSync, mkdirSync, copyFileSync, unlinkSync } from 'node:fs'
+await build({
+  build: {
+    ssr: 'src/Site.jsx',
+    rollupOptions: { output: { entryFileNames: 'render.mjs' } },
+  },
+})
+const { default: Site, pages } = await import('../dist/render.mjs')
+unlinkSync('dist/render.mjs')
+copyFileSync('src/site.css', 'dist/site.css')
+const host = 'https://hrpartner.robottte.com/'
+const urls = []
+for (const [page, [label, description]] of Object.entries(pages)) {
+  const title = label + (page ? '｜HRパートナー' : '')
+  const url = host + (page ? page + '/' : '')
+  urls.push(url)
+  const base = page ? '../' : './'
+  const body = renderToStaticMarkup(createElement(Site, { page }))
+  mkdirSync('dist/' + page, { recursive: true })
+  writeFileSync(
+    'dist/' + page + '/index.html',
+    `<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="${base}favicon.svg">
+<link rel="stylesheet" href="${base}site.css">
+<title>${title}</title>
+<meta name="description" content="${description}">
+<link rel="canonical" href="${url}">
+<meta property="og:title" content="${title}">
+<meta property="og:description" content="${description}">
+<meta property="og:url" content="${url}">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:type" content="website">
+<script>
+if(location.hostname==='hrpartner.robottte.com'){
+ const tag=document.createElement('script')
+ tag.src='https://www.googletagmanager.com/gtag/js?id=G-5PFKLSY62Y'
+ document.head.append(tag)
+ window.dataLayer=window.dataLayer||[]
+ function gtag(){window.dataLayer.push(arguments)}
+ gtag('js',new Date())
+ gtag('config','G-5PFKLSY62Y')
+}
+</script>
+</head><body>${body}</body></html>`,
+  )
+}
+writeFileSync(
+  'dist/sitemap.xml',
+  `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.map((url) => `<url><loc>${url}</loc></url>`).join('\n')}
+</urlset>`,
+)
