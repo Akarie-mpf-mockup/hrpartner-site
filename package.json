@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "node scripts/build.mjs",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:scheduled": "node --test tests/scheduled-articles.test.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",
