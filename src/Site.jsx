@@ -121,7 +121,77 @@ function FAQs() {
     </details>
   ))
 }
-function Site({ page }) {
+function HiringExample({ review }) {
+  const { applicants, booked, hired } = review || {
+    applicants: 50,
+    booked: 30,
+    hired: 5,
+  }
+  return (
+    <>
+      <h2>自社の採用サイトから応募した方の選考状況</h2>
+      {review ? (
+        <>
+          <strong>社内確認用・外部配布不可</strong>
+          <p>
+            {review.period}に介護事業者1社に応募した
+            {review.total.toLocaleString('ja-JP')}
+            人のうち、自社の採用サイトから応募した{applicants}人の選考状況です。
+          </p>
+        </>
+      ) : (
+        <p>人数は読み方を説明するための架空の例です。</p>
+      )}
+      <table className="results">
+        <caption>
+          応募した{applicants}人のうち、面接を予約した方と採用が決まった方の割合
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">選考の段階</th>
+            <th scope="col">人数</th>
+            <th scope="col">応募者に占める割合</th>
+          </tr>
+        </thead>
+        <tbody>
+          {[
+            ['応募', applicants],
+            ['面接予約', booked],
+            ['採用', hired],
+          ].map(([label, count]) => (
+            <tr key={label}>
+              <th scope="row">{label}</th>
+              <td>{count}人</td>
+              <td>
+                <div
+                  className="ratio"
+                  style={{ '--share': (count / applicants) * 100 + '%' }}
+                >
+                  {((count / applicants) * 100).toFixed(1)}%
+                </div>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {review && (
+        <p className="source">
+          出典　「HRパートナーのご紹介」改修版
+          9ページ。応募から採用まで同じ方を追った集計です。施策の前後で比較した数字ではありません。
+        </p>
+      )}
+      <h2>面接を予約しなかった{applicants - booked}人への連絡</h2>
+      <p>
+        応募が届いた時刻と、最初に連絡した時刻を比べます。夜間の応募が多い場合は、翌朝の連絡を待たずに面接候補日を案内できるか検討します。
+      </p>
+      <h2>予約した{booked}人のうち、実際に面接を受けたのは何人か</h2>
+      <p>
+        面接を予約した人数だけでは、当日何人と会えたかは分かりません。面接前の辞退が多ければ、応募から面接までの日数を調べます。面接後の辞退が多ければ、求人と面接で伝えた勤務条件に違いがなかったかを振り返ります。
+      </p>
+    </>
+  )
+}
+function Site({ page, review }) {
   const path = (key) => (page ? '../' : './') + (key ? key + '/' : '')
   const [title, desc] = pages[page]
   const schema = {
@@ -330,34 +400,59 @@ function Site({ page }) {
                 <p>
                   「夜勤は月に何回ですか？」という質問が続いたら、現場の方に実際の回数やシフトの決め方を伺います。求人に勤務例を載せた後も、面接でどんな質問があったかを振り返ります。
                 </p>
-                <h2>採用担当者と進める仕事</h2>
-                <Scope />
+                <h2>採用担当者とHRパートナーの分担</h2>
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">採用担当者から伺うこと</th>
+                      <th scope="col">HRパートナーが行うこと</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>いつまでに、どの職種で何人採用したいか</td>
+                      <td>
+                        地域の求人と現在の応募経路を調べ、優先して募集する職種をご提案します。
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>勤務の実例や、面接でよく聞かれること</td>
+                      <td>
+                        仕事の様子や勤務条件が伝わる求人原稿と採用ページを作ります。
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>媒体ごとの費用、応募数、採用数</td>
+                      <td>
+                        採用経路ごとの費用を比較し、次の募集に向けた予算の配分案をまとめます。
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+                <h2>応募前の質問と、入社後の声を求人に生かすには</h2>
+                <p>
+                  たとえば、夜勤を始める時期が気になる方が多いときは、入社した方にも「初めて夜勤に入るまで、どんな研修がありましたか」と伺います。その経験をもとに、研修から独り立ちまでの流れを求人に書き加えます。
+                </p>
+                <ul className="services">
+                  <li>
+                    <a href={chatLive ? chat : path('') + '#chat'}>
+                      HRチャット
+                    </a>
+                    で、応募前に寄せられた質問を読みます。
+                  </li>
+                  <li>
+                    <a href="https://hr-monster.io/">HRモンスター</a>
+                    で、応募経路ごとに面接予約や採用の人数を比べます。
+                  </li>
+                  <li>
+                    <a href="https://www.talentkeeper.jp/">タレントキーパー</a>
+                    で、入社後のアンケートに寄せられた声を読みます。
+                  </li>
+                </ul>
                 <Link href={path('price')}>支援範囲と費用を見る</Link>
               </>
             )}
-            {page === 'cases' && (
-              <>
-                <h2>自社サイトからの応募を追う例</h2>
-                <p>以下は読み方を説明するための架空の人数です。</p>
-                <ol>
-                  {[
-                    '応募した方　50人',
-                    '面接を予約した方　30人',
-                    '採用が決まった方　5人',
-                  ].map((t) => (
-                    <li key={t}>{t}</li>
-                  ))}
-                </ol>
-                <h2>面接を予約しなかった20人への連絡</h2>
-                <p>
-                  応募の時間帯と最初に連絡した時刻を照らし合わせます。夜間の応募が多い場合は、翌朝の連絡までに面接候補日を案内できるか検討します。
-                </p>
-                <h2>予約した30人のうち、何人と会えたか</h2>
-                <p>
-                  予約数だけでは、実際に面接を受けた人数は分かりません。面接前の辞退と面接後の辞退を分けると、日程の案内と面接での説明のどちらを見直すか考えやすくなります。
-                </p>
-              </>
-            )}
+            {page === 'cases' && <HiringExample review={review} />}
             {page === 'column' && (
               <>
                 <h2>求人媒体ごとの採用単価の出し方</h2>
@@ -390,6 +485,17 @@ function Site({ page }) {
             )}
             {page === 'contact' && (
               <>
+                <h2>初回の打ち合わせで伺うこと</h2>
+                <ul>
+                  <li>募集する職種、採用人数と時期</li>
+                  <li>
+                    求人媒体や人材紹介、自社サイトからどのくらい応募があるか
+                  </li>
+                  <li>社内で進める仕事と、外部に任せたい仕事</li>
+                </ul>
+                <p>
+                  応募数は、お手元で分かる範囲で結構です。まず一つの求人からでもご相談いただけます。
+                </p>
                 {[...questions.slice(2), ['支援範囲や費用のご相談', fee]].map(
                   ([q, a], i) => (
                     <section key={q}>

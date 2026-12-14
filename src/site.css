@@ -344,3 +344,51 @@ h1 span {
     font-size: 7.95vw;
   }
 }
+.results caption {
+  text-align: left;
+  margin: 10px 0;
+  font-weight: 700;
+}
+.results th {
+  width: auto;
+}
+.results th:first-child {
+  width: 29%;
+}
+.results th:nth-child(2) {
+  width: 20%;
+}
+.results td {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.ratio {
+  padding-bottom: 6px;
+  position: relative;
+}
+.ratio:after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 5px;
+  width: 100%;
+  background: linear-gradient(
+    to right,
+    #006795 var(--share),
+    #dae6eb var(--share)
+  );
+}
+.source {
+  font-size: 15px;
+  color: #43586b;
+}
+.inner ul {
+  padding-left: 1.2em;
+}
+@media (max-width: 480px) {
+  .results th,
+  .results td {
+    font-size: 14px;
+  }
+}
