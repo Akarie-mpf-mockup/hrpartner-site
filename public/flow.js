@@ -243,10 +243,13 @@ document.addEventListener('sim', (e) => {
   }))
   let raf = 0,
     visible = false
-  function frame() {
+  let lastTime
+  function frame(now = performance.now()) {
+    const elapsed = lastTime === undefined ? 1 : Math.min(3, (now - lastTime) * 0.06)
+    lastTime = now
     for (const p of P) {
       if (!RM) {
-        p.x += p.sp
+        p.x += p.sp * elapsed
         if (p.x > 1000) {
           p.x = 0
           p.u = Math.random()
@@ -265,6 +268,7 @@ document.addEventListener('sim', (e) => {
 
   function animate() {
     cancelAnimationFrame(raf)
+    lastTime = undefined
     if (visible && !document.hidden) frame()
   }
   new IntersectionObserver(([entry]) => {
@@ -277,44 +281,112 @@ document.addEventListener('sim', (e) => {
     animate()
   })
   const steps = $$('.step')
-  const controls = data.map(({ label, value }) => {
+  const film = $('.film')
+  const peek = $('.peek')
+  const hint = $('#river-hint')
+  const release = $('#release-flow')
+  const pause = $('#pause-flow')
+  function motionLabel() {
+    pause.textContent = RM ? '再生' : '一時停止'
+  }
+  pause.onclick = () => {
+    RM = !RM
+    motionLabel()
+    animate()
+  }
+  motion.addEventListener('change', motionLabel)
+  motionLabel()
+
+  const controls = data.map(({ label, value }, i) => {
     const button = document.createElement('button')
     button.type = 'button'
-    button.setAttribute('aria-label', value === '—' ? label : label + ' ' + value)
-    const number = document.createElement('span')
-    number.className = 'val'
-    number.textContent = value
+    // Place each pair just above the upper edge, in the SVG's coordinate system.
+    button.style.setProperty('--curve', (CY - H[i] - 37) / svg.viewBox.baseVal.height)
+    const pair = document.createElement('span')
+    pair.className = 'pair'
     const caption = document.createElement('span')
-    caption.className = 'lab'
     caption.textContent = label
-    button.append(number, caption)
+    const number = document.createElement('strong')
+    number.textContent = value
+    if (value !== '—') {
+      const unit = document.createElement('small')
+      unit.textContent = '人'
+      number.append(unit)
+    }
+    const [from, to] = value.split('→')
+    const description = to ? '面接予約' + from + '人、採用' + to + '人' : number.textContent
+    button.setAttribute('aria-label', label + ' ' + (value === '—' ? '未計測' : description))
+    pair.append(caption, number)
+    button.append(pair)
     $('.river-zones').append(button)
     return button
   })
-  const labs = $$('.river-zones .lab')
-  const vals = $$('.river-zones .val')
   controls.push($('#feedback'))
-  let active = -1
-  function setStep(i) {
-    if (active === i) return
-    active = i
-    controls.forEach((button, k) => button.setAttribute('aria-pressed', k === i))
-    steps.forEach((step, k) => step.setAttribute('aria-hidden', k !== i))
-    steps.forEach((s, k) => s.classList.toggle('on', k === i))
-    zones.forEach((z, k) => z.setAttribute('opacity', k === i ? 0.32 : 0))
-    labs.forEach((t, k) => t.classList.toggle('on', k === i || i === 6))
-    vals.forEach((t, k) => t.classList.toggle('on', k <= i))
-    ret.classList.toggle('on', i === 6)
-  }
 
-  controls.forEach((button, i) => {
-    // Only actual mouse movement should override a scroll under a resting pointer.
-    button.addEventListener('pointermove', (e) => {
-      if (e.pointerType === 'mouse' && (e.movementX || e.movementY)) setStep(i)
+  // A pin survives pointer and scroll changes. Releasing it restores the current story.
+  let pinned = null, preview = null, scrollStep = 0, displayed = ''
+  function render() {
+    const i = pinned ?? preview ?? scrollStep
+    const inspecting = pinned !== null || preview !== null
+    const key = [i, inspecting, pinned].join('/')
+    if (displayed === key) return
+    displayed = key
+    steps.forEach((s, k) => s.classList.toggle('on', k === i))
+    controls.forEach((b, k) => {
+      b.classList.toggle('current', k === i)
+      b.setAttribute('aria-pressed', pinned === k)
     })
-    button.addEventListener('click', () => setStep(i))
-    button.addEventListener('focus', () => setStep(i))
-    button.addEventListener('keydown', (e) => {
+    zones.forEach((z, k) => z.setAttribute('opacity', k === i ? 0.32 : 0))
+    ret.classList.toggle('on', i === steps.length - 1)
+    film.classList.toggle('inspect', inspecting)
+    release.hidden = pinned === null
+    hint.textContent = pinned !== null ? '固定中・再度押して解除' :
+      inspecting ? 'クリックで固定' : '図を押すと詳細を固定'
+    const detail = peek.firstElementChild
+    if (!inspecting) return detail.replaceChildren()
+    const copy = steps[i].cloneNode(true)
+    if (pinned === null) $('.step-action', copy)?.remove()
+    detail.replaceChildren(copy)
+    peek.scrollTop = 0
+    if (!RM && pinned !== null) {
+      peek.animate([{opacity: 0.5, transform: 'translateY(5px)'}, {opacity: 1, transform: 'none'}], 220)
+    }
+  }
+  function reset() {
+    pinned = preview = null
+    render()
+  }
+  release.onclick = () => {
+    controls[pinned].focus({ preventScroll: true })
+    reset()
+  }
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && film.classList.contains('inspect')) reset()
+  })
+  controls.forEach((button, i) => {
+    function show() {
+      if (pinned !== null || preview === i) return
+      preview = i
+      render()
+    }
+    function leave() {
+      if (preview === i) reset()
+    }
+    button.addEventListener('pointermove', e => {
+      if (e.pointerType === 'mouse' && (e.movementX || e.movementY)) show()
+    })
+    button.addEventListener('pointerleave', leave)
+    button.addEventListener('focus', () => {
+      if (button.matches(':focus-visible')) show()
+    })
+    button.addEventListener('blur', leave)
+    button.addEventListener('click', () => {
+      if (pinned === i) return reset()
+      pinned = i
+      preview = null
+      render()
+    })
+    button.addEventListener('keydown', e => {
       const delta = { ArrowRight: 1, ArrowLeft: -1 }[e.key]
       if (!delta) return
       e.preventDefault()
@@ -322,22 +394,26 @@ document.addEventListener('sim', (e) => {
     })
   })
 
-  // Keep a manual choice until scrolling crosses the next step boundary.
-  const film = $('.film')
-  const intro = $('.film .intro')
-  const flow = $('.scrolly')
-  film.classList.add('interactive')
-  let previous = -1
+  const stage = $('.stage')
   function syncScroll() {
-    const range = film.offsetHeight - intro.offsetHeight - flow.offsetHeight
-    const start = film.getBoundingClientRect().top + window.scrollY + intro.offsetHeight - parseFloat(getComputedStyle(flow).top)
-    const index = Math.max(0, Math.min(steps.length - 1,
-      Math.floor((window.scrollY - start) / Math.max(1, range) * steps.length)))
-    if (index !== previous) setStep(index)
-    previous = index
+    const bottom = innerWidth <= 900 ? stage.getBoundingClientRect().bottom : 0
+    const center = (bottom + innerHeight) / 2
+    let nearest = Infinity
+    steps.forEach((step, i) => {
+      const rect = step.getBoundingClientRect()
+      const distance = Math.abs(rect.top + rect.height / 2 - center)
+      if (distance < nearest) {
+        nearest = distance
+        scrollStep = i
+      }
+    })
+    render()
   }
   syncScroll()
-  window.addEventListener('scroll', syncScroll, { passive: true })
+  window.addEventListener('scroll', () => {
+    preview = null
+    syncScroll()
+  }, { passive: true })
   window.addEventListener('resize', syncScroll)
   new ResizeObserver(syncScroll).observe(film)
 }
