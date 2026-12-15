@@ -52,6 +52,12 @@ if(location.hostname==='hrpartner.robottte.com'){
  function gtag(){window.dataLayer.push(arguments)}
  gtag('js',new Date())
  gtag('config','G-5PFKLSY62Y')
+ document.addEventListener('click', event => {
+   const link = event.target.closest('a')
+   if (!link) return
+   if (link.hostname === 'hrchat.robottte.com') gtag('event','product_site_click',{service:'hr-chat'})
+   if (link.pathname === '/request/') gtag('event','material_click',{service:new URL(link.href).searchParams.get('services')})
+ })
 }
 </script>
 </head><body>${body}</body></html>`,

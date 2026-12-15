@@ -30,10 +30,8 @@ export const pages = {
 const root = 'https://hrpartner.robottte.com/'
 const request =
   'https://robottte-documents-18173134733.asia-northeast1.run.app/request/?services=hr-partner'
-const chatLive = import.meta.env.VITE_HRCHAT_LIVE === 'true'
-const chat = chatLive
-  ? 'https://hrchat.robottte.com/'
-  : request.replace('hr-partner', 'hr-chat')
+const chat = 'https://hrchat.robottte.com/'
+const chatDocuments = request.replace('hr-partner', 'hr-chat')
 const mail = (topic) =>
   'mailto:support@robottte.com?subject=' +
   encodeURIComponent('HRパートナー｜' + topic) +
@@ -123,10 +121,7 @@ const results = {
 const template = flow
   .replace('MONTHLY_FEE', fee)
   .replace('CHAT_LINK', chat.replaceAll('&', '&amp;'))
-  .replace(
-    'HRチャットの資料</a>',
-    chatLive ? 'HRチャット</a>' : 'HRチャットの資料</a>',
-  )
+  .replace('CHAT_DOCUMENTS', chatDocuments)
   .replace('APPLICANTS', results.applicants)
   .replace('BOOKED', results.booked)
   .replace('HIRED', results.hired)
@@ -313,7 +308,7 @@ function Site({ page }) {
               </p>
               <ul className="services">
                 <li>
-                  <a href={chatLive ? chat : path('') + '#chat'}>HRチャット</a>
+                  <a href={chat}>HRチャット</a>
                   で、応募前に寄せられた質問を読みます。
                 </li>
                 <li>
@@ -437,7 +432,7 @@ function Site({ page }) {
           </p>
         </div>
         <div>
-          <a href={chatLive ? chat : path('') + '#chat'}>HRチャット</a>
+          <a href={chat}>HRチャット</a>
           <a href="https://hr-monster.io/">HRモンスター</a>
           <a href="https://www.talentkeeper.jp/">タレントキーパー</a>
           <a href="https://hr-monster.io/privacy/">プライバシーポリシー</a>
