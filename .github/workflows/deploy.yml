@@ -39,8 +39,9 @@ jobs:
           DRAFTS_URI: ${{ secrets.HRPARTNER_DRAFTS_GCS_URI }}
         run: |
           test -n "$DRAFTS_URI"
-          mkdir -p .private-drafts
-          gcloud storage rsync --recursive "$DRAFTS_URI" .private-drafts/
+          python3 -m venv "$RUNNER_TEMP/draft-reader"
+          "$RUNNER_TEMP/draft-reader/bin/pip" install --quiet google-cloud-storage==3.5.0
+          "$RUNNER_TEMP/draft-reader/bin/python" scripts/download-drafts.py
 
       - name: Load persistent schedule
         run: cp data/scheduled-articles.json .private-drafts/_schedule.json
