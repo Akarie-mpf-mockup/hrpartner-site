@@ -1,5 +1,7 @@
 import flow from './flow.html?raw'
 import { fee, questions } from './offer'
+import { loadArticles } from './articles.mjs'
+export const articles = loadArticles()
 export const pages = {
   '': [
     '採用マーケティング支援のHRパートナー｜株式会社robottte',
@@ -27,6 +29,7 @@ export const pages = {
     '募集している職種や勤務地と、今気になっていることをお聞かせください。',
   ],
 }
+for (const article of articles) pages[`column/${article.slug}`] = [article.title, article.description]
 const root = 'https://hrpartner.robottte.com/'
 const request =
   'https://robottte-documents-18173134733.asia-northeast1.run.app/request/?services=hr-partner'
@@ -129,7 +132,8 @@ const template = flow
   .replace('APP_PERIOD', results.period)
 
 function Site({ page }) {
-  const path = (key) => (page ? '../' : './') + (key ? key + '/' : '')
+  const prefix = page ? '../'.repeat(page.split('/').length) : './'
+  const path = (key) => prefix + (key ? key + '/' : '')
   const [title, desc] = pages[page]
   const schema = {
     '@context': 'https://schema.org',
@@ -185,6 +189,7 @@ function Site({ page }) {
         <div dangerouslySetInnerHTML={{ __html: template }} />
       </>
     )
+  const article = articles.find((item) => page === `column/${item.slug}`)
   return (
     <>
       <script
@@ -222,6 +227,9 @@ function Site({ page }) {
             )}
           </h1>
           <p>{desc}</p>
+          {article ? (
+            <article className="article-body" dangerouslySetInnerHTML={{ __html: article.body }} />
+          ) : null}
           {page === 'price' && (
             <>
               <h2>見積もりに含める仕事の例</h2>
@@ -326,6 +334,12 @@ function Site({ page }) {
           {page === 'cases' && <HiringExample />}
           {page === 'column' && (
             <>
+              {articles.map((item) => (
+                <section key={item.slug}>
+                  <h2><a href={`./${item.slug}/`}>{item.title}</a></h2>
+                  <p>{item.description}</p>
+                </section>
+              ))}
               <h2>求人媒体ごとの採用単価の出し方</h2>
               <p>
                 一つの媒体にかけた掲載費を、その媒体から採用した人数で割ります。たとえば掲載費が60万円で3人を採用した場合、掲載費だけで見ると1人あたり20万円です。

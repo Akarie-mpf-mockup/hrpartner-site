@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -25,6 +25,26 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+
+      - name: Setup gcloud
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Download private article drafts
+        env:
+          DRAFTS_URI: ${{ secrets.HRPARTNER_DRAFTS_GCS_URI }}
+        run: |
+          test -n "$DRAFTS_URI"
+          mkdir -p .private-drafts
+          gcloud storage rsync --recursive "$DRAFTS_URI" .private-drafts/
+
+      - name: Load persistent schedule
+        run: cp data/scheduled-articles.json .private-drafts/_schedule.json
+
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
@@ -33,6 +53,22 @@ jobs:
 
       - name: Install dependencies
         run: npm ci --legacy-peer-deps
+
+      - name: Assign and publish due articles
+        run: node scripts/scheduled-articles.mjs --source-dir .private-drafts --content-dir content/column
+
+      - name: Persist publication schedule
+        run: |
+          cp .private-drafts/_schedule.json data/scheduled-articles.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/scheduled-articles.json
+          if git diff --cached --quiet; then
+            echo "No schedule changes"
+          else
+            git commit -m "chore: update scheduled article metadata"
+            git push origin HEAD:main
+          fi
 
       - name: Build
         run: npm run build

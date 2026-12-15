@@ -17,7 +17,7 @@ for (const [page, [label, description]] of Object.entries(pages)) {
   const title = label + (page ? '｜HRパートナー' : '')
   const url = host + (page ? page + '/' : '')
   urls.push(url)
-  const base = page ? '../' : './'
+  const base = page ? '../'.repeat(page.split('/').length) : './'
   const body = renderToStaticMarkup(createElement(Site, { page }))
   mkdirSync('dist/' + page, { recursive: true })
   writeFileSync(
