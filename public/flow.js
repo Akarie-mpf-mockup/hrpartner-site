@@ -406,6 +406,7 @@ req.addEventListener('submit', async (event) => {
     $('#done').hidden = false
     $('#done').scrollIntoView({ block: 'center' })
     pending = null
+    window.gtag?.('event', 'diagnosis_complete', { service: 'hr-partner' })
   } catch {
     error.textContent =
       '受付を確認できませんでした。もう一度お試しいただくか、support@robottte.com へご連絡ください。'
