@@ -163,10 +163,8 @@ document.addEventListener('sim', (e) => {
       label: $('.sn', article).firstChild.textContent,
       value: $('.sv', article).textContent.replaceAll(' ', ''),
     }))
-  const X = data.map((_, i) => 60 + 160 * i),
-    VAL = data.map((d) => parseInt(d.value, 10) || null),
-    NAMES = data.map((d) => d.label),
-    SHOW = data.map((d) => d.value)
+  const X = data.map((_, i) => (i + 0.5) * 1000 / 6),
+    VAL = data.map((d) => parseInt(d.value, 10) || null)
   const H = VAL.map((v) =>
       v === null ? 230 : 14 + 200 * Math.sqrt(v / VAL[1]),
     ),
@@ -199,9 +197,9 @@ document.addEventListener('sim', (e) => {
   const zones = X.map((x, i) =>
     el('rect', {
       class: 'zone',
-      x: x - 80,
+      x: x - 1000 / 12,
       y: CY - H[i] - 6,
-      width: 160,
+      width: 1000 / 6,
       height: 2 * H[i] + 12,
       fill: '#00A0E8',
       opacity: 0,
@@ -218,31 +216,11 @@ document.addEventListener('sim', (e) => {
       'stroke-opacity': 0.08,
     }),
   )
-  const labs = X.map((x, i) => {
-    const t = el('text', {
-      class: 'lab',
-      x: i === 0 ? 80 : x,
-      y: 600,
-      'text-anchor': 'middle',
-    })
-    t.textContent = NAMES[i]
-    return t
-  })
-  const vals = X.map((x, i) => {
-    const t = el('text', {
-      class: 'val',
-      x,
-      y: CY - H[i] - 18,
-      'text-anchor': 'middle',
-    })
-    t.textContent = SHOW[i]
-    return t
-  })
   const ret = el('g', { class: 'ret' })
   ;[
-    [860, 540, 'p'],
-    [860, 380, 'q'],
-    [700, 220, 'r'],
+    [X[5], X[3], 'p'],
+    [X[5], X[2], 'q'],
+    [X[4], X[1], 'r'],
   ].forEach(([a, b], k) => {
     const p = document.createElementNS(NS, 'path')
     p.setAttribute(
@@ -299,7 +277,29 @@ document.addEventListener('sim', (e) => {
     animate()
   })
   const steps = $$('.step')
+  const controls = data.map(({ label, value }) => {
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.setAttribute('aria-label', value === '—' ? label : label + ' ' + value)
+    const number = document.createElement('span')
+    number.className = 'val'
+    number.textContent = value
+    const caption = document.createElement('span')
+    caption.className = 'lab'
+    caption.textContent = label
+    button.append(number, caption)
+    $('.river-zones').append(button)
+    return button
+  })
+  const labs = $$('.river-zones .lab')
+  const vals = $$('.river-zones .val')
+  controls.push($('#feedback'))
+  let active = -1
   function setStep(i) {
+    if (active === i) return
+    active = i
+    controls.forEach((button, k) => button.setAttribute('aria-pressed', k === i))
+    steps.forEach((step, k) => step.setAttribute('aria-hidden', k !== i))
     steps.forEach((s, k) => s.classList.toggle('on', k === i))
     zones.forEach((z, k) => z.setAttribute('opacity', k === i ? 0.32 : 0))
     labs.forEach((t, k) => t.classList.toggle('on', k === i || i === 6))
@@ -307,22 +307,39 @@ document.addEventListener('sim', (e) => {
     ret.classList.toggle('on', i === 6)
   }
 
-  let observer
-  function watch() {
-    observer?.disconnect()
-    const edge = Math.floor(innerHeight * 0.45)
-    observer = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries)
-          if (e.isIntersecting) setStep(+e.target.dataset.i)
-      },
-      { rootMargin: '-' + edge + 'px 0px -' + edge + 'px 0px' },
-    )
-    steps.forEach((s) => observer.observe(s))
+  controls.forEach((button, i) => {
+    // Only actual mouse movement should override a scroll under a resting pointer.
+    button.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'mouse' && (e.movementX || e.movementY)) setStep(i)
+    })
+    button.addEventListener('click', () => setStep(i))
+    button.addEventListener('focus', () => setStep(i))
+    button.addEventListener('keydown', (e) => {
+      const delta = { ArrowRight: 1, ArrowLeft: -1 }[e.key]
+      if (!delta) return
+      e.preventDefault()
+      controls[(i + delta + controls.length) % controls.length].focus({ preventScroll: true })
+    })
+  })
+
+  // Keep a manual choice until scrolling crosses the next step boundary.
+  const film = $('.film')
+  const intro = $('.film .intro')
+  const flow = $('.scrolly')
+  film.classList.add('interactive')
+  let previous = -1
+  function syncScroll() {
+    const range = film.offsetHeight - intro.offsetHeight - flow.offsetHeight
+    const start = film.getBoundingClientRect().top + window.scrollY + intro.offsetHeight - parseFloat(getComputedStyle(flow).top)
+    const index = Math.max(0, Math.min(steps.length - 1,
+      Math.floor((window.scrollY - start) / Math.max(1, range) * steps.length)))
+    if (index !== previous) setStep(index)
+    previous = index
   }
-  setStep(0)
-  watch()
-  window.addEventListener('resize', watch)
+  syncScroll()
+  window.addEventListener('scroll', syncScroll, { passive: true })
+  window.addEventListener('resize', syncScroll)
+  new ResizeObserver(syncScroll).observe(film)
 }
 sim()
 cost(3)
