@@ -46,12 +46,12 @@ ${
 <script>
 if(location.hostname==='hrpartner.robottte.com'){
  const tag=document.createElement('script')
- tag.src='https://www.googletagmanager.com/gtag/js?id=G-5PFKLSY62Y'
+ tag.src='https://www.googletagmanager.com/gtag/js?id=G-PCHQ5ZM08P'
  document.head.append(tag)
  window.dataLayer=window.dataLayer||[]
  function gtag(){window.dataLayer.push(arguments)}
  gtag('js',new Date())
- gtag('config','G-5PFKLSY62Y')
+ gtag('config','G-PCHQ5ZM08P')
  document.addEventListener('click', event => {
    const link = event.target.closest('a')
    if (!link) return
