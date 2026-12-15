@@ -81,6 +81,27 @@ export function assignNewArticles({ sourceDir, contentDir, now = new Date() }) {
   return added
 }
 
+function reserveToday({ sourceDir, now, slugs }) {
+  const completeArticles = new Set(listCompleteArticles(sourceDir))
+  const requested = new Set(slugs)
+  if (requested.size !== slugs.length || slugs.length > 2 || slugs.some((slug) => !completeArticles.has(slug))) {
+    throw new Error('公開する記事IDを1〜2件指定し、各記事の必須ファイルを確認してください')
+  }
+
+  const today = jstDate(now)
+  const publishAt = `${today}T09:00:00+09:00`
+  if (now < new Date(publishAt)) throw new Error('手動公開は日本時間09:00以降に実行してください')
+
+  const schedule = readSchedule(sourceDir)
+  const due = schedule.filter((article) => article.publishAt < publishAt)
+  const selected = slugs.filter((slug) => !due.some((article) => article.slug === slug))
+  const remaining = schedule.filter((article) => !requested.has(article.slug) || article.publishAt < publishAt)
+  if (selected.length + remaining.filter((article) => article.publishAt.slice(0, 10) === today).length > 2) {
+    throw new Error('本日の公開枠は最大2本です')
+  }
+  writeSchedule(sourceDir, [...remaining, ...selected.map((slug) => ({ slug, publishAt }))])
+}
+
 export function promoteDueArticles({ sourceDir, contentDir, now = new Date() }) {
   const promoted = []
   for (const { slug, publishAt } of readSchedule(sourceDir).filter(({ publishAt }) => new Date(publishAt) <= now)) {
@@ -110,6 +131,10 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(import.met
   const uploadedAt = arg('--uploaded-at')
   const now = uploadedAt ? new Date(uploadedAt) : new Date()
   if (!sourceDir || !contentDir || Number.isNaN(now.getTime())) process.exit(2)
+  const publishToday = process.env.PUBLISH_TODAY?.trim()
+  if (publishToday) {
+    reserveToday({ sourceDir, now, slugs: publishToday.split(',').map((slug) => slug.trim()) })
+  }
   const added = assignNewArticles({ sourceDir, contentDir, now })
   const promoted = promoteDueArticles({ sourceDir, contentDir, now })
   console.log(`[scheduled-articles] assigned=${added.length} promoted=${promoted.length}`)
