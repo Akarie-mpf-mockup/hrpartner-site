@@ -43,7 +43,7 @@ export function markdownToHtml(markdown) {
 export function loadArticles() {
   if (!fs.existsSync(contentDir)) return []
   return fs.readdirSync(contentDir, { withFileTypes: true })
-    .filter(({ name, isDirectory }) => isDirectory() && /^seo-\d{3}$/.test(name))
+    .filter((entry) => entry.isDirectory() && /^seo-\d{3}$/.test(entry.name))
     .map(({ name: slug }) => {
       const dir = path.join(contentDir, slug)
       const values = metadata(path.join(dir, 'metadata.md'))
