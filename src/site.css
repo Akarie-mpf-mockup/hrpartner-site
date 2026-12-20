@@ -392,3 +392,9 @@ h1 span {
     font-size: 14px;
   }
 }
+
+.article-cta {
+  margin: 1.5rem 0;
+  padding: 1rem;
+  border: 1px solid currentColor;
+}

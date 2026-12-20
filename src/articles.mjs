@@ -15,7 +15,7 @@ function escapeHtml(value) {
   return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
 }
 
-export function markdownToHtml(markdown) {
+function markdownBlocks(markdown) {
   const lines = markdown.trim().split(/\r?\n/)
   const html = []
   let paragraph = []
@@ -37,7 +37,24 @@ export function markdownToHtml(markdown) {
     paragraph.push(escapeHtml(line.trim()))
   }
   flushParagraph(); closeList()
-  return html.join('')
+  return html
+}
+
+export function markdownToHtml(markdown) {
+  return markdownBlocks(markdown).join('')
+}
+
+function articleSections(markdown) {
+  const blocks = markdownBlocks(markdown)
+  const introduction = blocks.findIndex((block) => block.startsWith('<p>')) + 1
+  const halfway = blocks.length / 2
+  const headings = blocks.flatMap((block, index) =>
+    index >= introduction && block.startsWith('<h2>') ? [index] : [])
+  const middle = headings.reduce((nearest, index) =>
+    Math.abs(index - halfway) <= Math.abs(nearest - halfway) ? index : nearest,
+  headings[0] ?? Math.max(introduction, Math.floor(halfway)))
+  return [blocks.slice(0, introduction), blocks.slice(introduction, middle), blocks.slice(middle)]
+    .map((section) => section.join(''))
 }
 
 export function loadArticles() {
@@ -53,7 +70,7 @@ export function loadArticles() {
         slug,
         title: values['SEOタイトル'] ?? values['SEOタイトル・H1'] ?? firstHeading,
         description: values['メタディスクリプション'] ?? firstHeading,
-        body: markdownToHtml(markdown),
+        sections: articleSections(markdown),
       }
     })
     .sort((a, b) => a.slug.localeCompare(b.slug, undefined, { numeric: true }))
