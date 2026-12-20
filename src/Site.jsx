@@ -1,3 +1,4 @@
+import { Fragment } from 'react'
 import flow from './flow.html?raw'
 import { fee, questions } from './offer'
 import { loadArticles } from './articles.mjs'
@@ -131,6 +132,12 @@ const template = flow
   .replace('TOTAL_APPS', results.total.toLocaleString('ja-JP'))
   .replace('APP_PERIOD', results.period)
 
+const articleCtas = [
+  { page: 'recruitment-marketing', label: '採用マーケティング支援の内容を見る' },
+  { page: 'cases', label: '採用支援の事例を見る' },
+  { page: 'download', label: 'HRパートナーの資料を請求する' },
+]
+
 function Site({ page }) {
   const prefix = page ? '../'.repeat(page.split('/').length) : './'
   const path = (key) => prefix + (key ? key + '/' : '')
@@ -228,7 +235,16 @@ function Site({ page }) {
           </h1>
           <p>{desc}</p>
           {article ? (
-            <article className="article-body" dangerouslySetInnerHTML={{ __html: article.body }} />
+            <article className="article-body">
+              {articleCtas.map((cta, index) => (
+                <Fragment key={cta.page}>
+                  {article.sections[index] && <div dangerouslySetInnerHTML={{ __html: article.sections[index] }} />}
+                  <aside className="article-cta">
+                    <a className="button" href={path(cta.page)}>{cta.label}</a>
+                  </aside>
+                </Fragment>
+              ))}
+            </article>
           ) : null}
           {page === 'price' && (
             <>
