@@ -1,0 +1,35 @@
+/* A single visual thread; reading and native scrolling never wait for animation. */
+.funnel .profile { position:relative; padding-top:26px; }
+.funnel .profile-close { position:absolute; right:0; top:-12px; width:44px; height:44px; border:0; background:#08131f; color:#c6edff; font:28px/1 sans-serif; border-radius:50%; z-index:2; }
+.funnel .profile-close:hover { background:#173b50; }
+.funnel .stage-meta { padding-right:32px; }
+.funnel .caption { margin-top:18px; }
+.funnel .demo-top { justify-content:space-between; }
+.story-bridge { height:clamp(140px,16vw,220px); position:relative; background:var(--bg); overflow:hidden; }
+.story-bridge svg { width:100%; height:100%; display:block; }
+.ribbon-band { fill:#0e4a6e; opacity:.35; }
+.ribbon-line { fill:none; stroke:#00a0e8; stroke-width:2; vector-effect:non-scaling-stroke; }
+/* A static fallback still connects the page when JavaScript is unavailable. */
+.story-bridge:not([data-ready])::after { content:""; display:block; position:absolute; left:max(calc((100% - 1240px)/2 + 24px),calc(5% + 24px)); top:0; bottom:0; border-left:2px solid #00a0e8; }
+#diff { position:relative; }
+#diff::before { content:""; position:absolute; left:max(calc((100% - 1240px)/2 + 24px),calc(5% + 24px)); top:0; height:38px; border-left:2px solid var(--acc); }
+#cycle .cyc { display:block; position:relative; counter-reset:reading; margin:36px 0 24px; }
+#cycle .cyc > div { counter-increment:reading; position:relative; display:grid; grid-template-columns:minmax(240px,.8fr) minmax(0,1.2fr); column-gap:48px; align-content:center; min-height:180px; padding:26px 0 30px 80px; border:0; background:transparent; }
+#cycle .cyc > div + div { border-top:1px solid var(--line); }
+#cycle .cyc > div::before { content:counter(reading,decimal-leading-zero); position:absolute; top:26px; left:4px; width:40px; height:40px; display:grid; place-items:center; background:var(--soft); border:1px solid var(--line2); border-radius:50%; font:700 14px/1 'Inter Tight',sans-serif; color:var(--ink); }
+#cycle .cyc > div[data-current]::before { border:2px solid var(--acc-i); color:var(--acc-i); }
+#cycle .cyc .tag { grid-column:1; justify-self:start; background:transparent; padding:0; color:var(--acc-i); font-size:12px; }
+#cycle .cyc h4 { grid-column:1; font-size:clamp(21px,2.1vw,28px); line-height:1.45; margin:8px 0 0; max-width:15em; }
+#cycle .cyc p { grid-column:2; grid-row:1 / 3; align-self:center; font-size:16px; max-width:38em; }
+.reading-track { position:absolute; width:2px; left:23px; top:46px; bottom:46px; background:var(--line); pointer-events:none; }
+.reading-track i { display:block; width:100%; height:var(--reading-progress,100%); background:var(--acc); }
+@media(max-width:700px) {
+  #cycle .cyc > div { grid-template-columns:1fr; min-height:0; padding:24px 0 32px 60px; }
+  #cycle .cyc > div::before { top:24px; left:0; }
+  #cycle .cyc h4 { margin-bottom:12px; }
+  #cycle .cyc p { grid-column:1; grid-row:auto; font-size:15px; }
+  .reading-track { left:19px; top:44px; bottom:44px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .reading-track i { height:100%; }
+}

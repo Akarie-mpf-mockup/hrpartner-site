@@ -21,7 +21,8 @@ if (!page) {
   document.head.append(Object.assign(document.createElement('link'), {
     rel: 'stylesheet', href: '/funnel.css',
   }))
-  for (const file of ['flow.js', 'funnel.js', 'opening.js']) {
+  document.head.append(Object.assign(document.createElement('link'), {rel: 'stylesheet', href: '/story-flow.css'}))
+  for (const file of ['flow.js', 'funnel.js', 'opening.js', 'story-flow.js']) {
     await new Promise((resolve, reject) => {
       const script = Object.assign(document.createElement('script'), { src: '/' + file })
       script.onload = resolve

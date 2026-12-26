@@ -37,9 +37,11 @@ ${
     : `<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&amp;family=Noto+Sans+JP:wght@400;500;700&amp;family=Inter+Tight:wght@500;700;800&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./funnel.css?v=${assetVersion('funnel.css')}">
+<link rel="stylesheet" href="./story-flow.css?v=${assetVersion('story-flow.css')}">
 <script defer src="./flow.js?v=${assetVersion('flow.js')}"></script>
 <script defer src="./funnel.js?v=${assetVersion('funnel.js')}"></script>
-<script defer src="./opening.js?v=${assetVersion('opening.js')}"></script>`
+<script defer src="./opening.js?v=${assetVersion('opening.js')}"></script>
+<script defer src="./story-flow.js?v=${assetVersion('story-flow.js')}"></script>`
 }
 <title>${title}</title>
 <meta name="description" content="${description}">
