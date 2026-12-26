@@ -1,4 +1,6 @@
 import { build } from 'vite'
+import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { writeFileSync, mkdirSync, copyFileSync, unlinkSync } from 'node:fs'
@@ -11,6 +13,7 @@ await build({
 const { default: Site, pages } = await import('../dist/render.mjs')
 unlinkSync('dist/render.mjs')
 copyFileSync('src/site.css', 'dist/site.css')
+const assetVersion = file => createHash('sha256').update(readFileSync('dist/' + file)).digest('hex').slice(0, 12)
 const host = 'https://hrpartner.robottte.com/'
 const urls = []
 for (const [page, [label, description]] of Object.entries(pages)) {
@@ -33,7 +36,10 @@ ${
     ? ''
     : `<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&amp;family=Noto+Sans+JP:wght@400;500;700&amp;family=Inter+Tight:wght@500;700;800&amp;display=swap" rel="stylesheet">
-<script defer src="./flow.js"></script>`
+<link rel="stylesheet" href="./funnel.css?v=${assetVersion('funnel.css')}">
+<script defer src="./flow.js?v=${assetVersion('flow.js')}"></script>
+<script defer src="./funnel.js?v=${assetVersion('funnel.js')}"></script>
+<script defer src="./opening.js?v=${assetVersion('opening.js')}"></script>`
 }
 <title>${title}</title>
 <meta name="description" content="${description}">

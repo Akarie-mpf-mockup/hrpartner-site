@@ -17,7 +17,16 @@ else
 flushSync(() =>
   createRoot(document.getElementById('root')).render(<Site page={page} />),
 )
-if (!page)
-  document.body.append(
-    Object.assign(document.createElement('script'), { src: '/flow.js' }),
-  )
+if (!page) {
+  document.head.append(Object.assign(document.createElement('link'), {
+    rel: 'stylesheet', href: '/funnel.css',
+  }))
+  for (const file of ['flow.js', 'funnel.js', 'opening.js']) {
+    await new Promise((resolve, reject) => {
+      const script = Object.assign(document.createElement('script'), { src: '/' + file })
+      script.onload = resolve
+      script.onerror = reject
+      document.body.append(script)
+    })
+  }
+}
