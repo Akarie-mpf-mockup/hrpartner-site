@@ -1,0 +1,5 @@
+(()=>{let pending=null;const apply=()=>{const id=location.hash.split('/')[2]||'home';if(id.startsWith('topic-situation')){document.querySelector('#page-context').hidden=true;document.querySelector('#cx-related-nav').hidden=true;document.querySelector('#page-pager').innerHTML='';const end=document.querySelector('.end-site');if(end)end.hidden=true;document.title=(document.querySelector('.ins-head h1')?.innerText.replace(/\n/g,'')||'ご相談の状況')+' | HRパートナー';}if(id==='apply'&&pending){const field=document.querySelector('#f-msg');const line='【ご相談のテーマ】'+pending.title;if(!field.value.includes(line)){field.value=(field.value?field.value+'\n\n':'')+line;field.dispatchEvent(new Event('input',{bubbles:true}));}pending=null;}};
+document.addEventListener('click',e=>{const a=e.target.closest('[data-insight-consult]');if(a){const card=document.querySelector('.ins-head h1');pending={title:card.innerText.replace(/\n/g,'')};requestAnimationFrame(apply);}});
+addEventListener('hashchange',()=>requestAnimationFrame(apply));requestAnimationFrame(apply);
+
+})();
