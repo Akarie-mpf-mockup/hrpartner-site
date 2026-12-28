@@ -31,6 +31,10 @@ a:hover {
   outline: 3px solid #b85419;
   outline-offset: 5px;
 }
+header .brand { display: inline-flex; align-items: baseline; gap: 4px; white-space: nowrap; }
+header .brand small { font-size: 18px; }
+header .brand span { font-size: 27px; }
+@media(max-width:760px) { header .brand small { font-size:14px; } header .brand span { font-size:21px; } }
 .wrap,
 header > div {
   width: min(1120px, 90%);

@@ -46,7 +46,7 @@ const mail = (topic) =>
 const nav = [
   ['recruitment-marketing', '支援内容'],
   ['cases', '分析例'],
-  ['price', '費用'],
+  ['price', '価格'],
   ['column', '読みもの'],
   ['download', '資料請求'],
   ['contact', '無料診断・相談'],
@@ -206,7 +206,7 @@ function Site({ page }) {
       <header id="top">
         <div>
           <a className="brand" href={path('')}>
-            HRパートナー
+            <small>HR</small><span>パートナー</span>
           </a>
           <nav>
             {nav.map(([k, label]) => (

@@ -58,8 +58,9 @@ function articleSections(markdown) {
 }
 
 export function loadArticles() {
-  if (!fs.existsSync(contentDir)) return []
-  return fs.readdirSync(contentDir, { withFileTypes: true })
+  const published = JSON.parse(fs.readFileSync('src/published-articles.json', 'utf8'))
+  if (!fs.existsSync(contentDir)) return published
+  const scheduled = fs.readdirSync(contentDir, { withFileTypes: true })
     .filter((entry) => entry.isDirectory() && /^seo-\d{3}$/.test(entry.name))
     .map(({ name: slug }) => {
       const dir = path.join(contentDir, slug)
@@ -73,5 +74,6 @@ export function loadArticles() {
         sections: articleSections(markdown),
       }
     })
+  return [...new Map([...published, ...scheduled].map(article => [article.slug, article])).values()]
     .sort((a, b) => a.slug.localeCompare(b.slug, undefined, { numeric: true }))
 }

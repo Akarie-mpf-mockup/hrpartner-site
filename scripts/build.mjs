@@ -4,13 +4,14 @@ import { readFileSync } from 'node:fs'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { writeFileSync, mkdirSync, copyFileSync, unlinkSync } from 'node:fs'
+import { buildPartner } from './build-partner.mjs'
 await build({
   build: {
     ssr: 'src/Site.jsx',
     rollupOptions: { output: { entryFileNames: 'render.mjs' } },
   },
 })
-const { default: Site, pages } = await import('../dist/render.mjs')
+const { default: Site, pages, articles } = await import('../dist/render.mjs')
 unlinkSync('dist/render.mjs')
 copyFileSync('src/site.css', 'dist/site.css')
 const assetVersion = file => createHash('sha256').update(readFileSync('dist/' + file)).digest('hex').slice(0, 12)
@@ -78,3 +79,4 @@ writeFileSync(
 ${urls.map((url) => `<url><loc>${url}</loc></url>`).join('\n')}
 </urlset>`,
 )
+buildPartner({ pages, articles })

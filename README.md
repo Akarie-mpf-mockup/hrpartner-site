@@ -2,6 +2,20 @@
 
 HRパートナーのサービスサイト。公開先 **https://hrpartner.robottte.com/**
 
+## 2026年12月28日の01案
+
+トップと主要ページは、承認済み01案の `src/partner.html` と `public/partner/` を使用します。従来の記事URLと定期公開処理は継続します。`scripts/build-partner.mjs` はビルド時の記事一覧を操作画面にも渡し、トップ・分析例・価格・相談・会社概要等を生成します。画面内の移動はhashで保持し、直接URL・戻る・進む・再読込に対応します。JavaScript無効時は従来の静的本文と問い合わせ先を表示します。
+
+採用済み画面の基準SHA256は `44901941e283437e47253443a097893d03bc6f808488c2e8dcfa1d33b64c1cc9`。図解カード、6段階の人物、専門チーム、価格、相談とシミュレーションを継承。比較用画面と非送信フォームを一般公開の操作から除外しました。ロゴは「パートナー」を大きくしています。
+
+`public/partner/contact.js` は既存の `/api/diagnoses` を使用します。無料・有料区分のAPI値は保持し、画面表示は採用の現在地レビュー／採用戦略プランニングです。試算を添付した場合だけスナップショットを送信し、自由入力へ追記します。添付なしではsimulationはnullです。入力を変更しない再送には同じIdempotency-Keyを使用し、savedと受付IDの両方を確認してから完了表示します。入力内容は解析イベントに含めません。
+
+`src/published-articles.json` は既に公開された20記事のローカルビルド用本文です。定期公開で取得した記事は同じslugを上書きし、新規記事も一覧に追加します。非公開の下書きは含みません。
+
+回帰検査：`tests/partner-verify.cjs`、`partner-verify-cards.cjs`、`partner-verify-design.cjs`、`partner-release.cjs`。PLAYWRIGHT_MODULE、CHROMIUM_PATH、PARTNER_EVIDENCEを環境に合わせて指定します。PARTNER_URLの既定はローカル8938。原文比較にはPARTNER_BASELINE_ROOTで承認前の比較用HTMLの保管フォルダーを指定します。問い合わせPOSTはテスト内で置き換え、外部へ送信しません。
+
+戻す場合は最新mainを確認し、本リリースのcommitだけをrevertしてください。定期公開された記事や別の更新を過去版へ強制的に戻さないでください。
+
 ## 12月改修案
 
 採用責任者が、応募経路ごとの数字をどう読み、何を外部に任せるかを検討するサイト。
