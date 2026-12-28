@@ -59,7 +59,7 @@
     } catch {
       error.textContent='受付を確認できませんでした。もう一度お試しいただくか、support@robottte.com へご連絡ください。';
     } finally {
-      clearTimeout(timer); send.disabled=false; send.textContent='この内容で相談する'; form.removeAttribute('aria-busy');
+      clearTimeout(timer); send.disabled=false; send.textContent='入力内容を送信して相談する'; form.removeAttribute('aria-busy');
     }
   });
 })();

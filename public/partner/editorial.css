@@ -24,7 +24,7 @@ html[data-edit-page=compare] .site-bar,html[data-edit-page=compare] .ftr,html[da
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important}}
 
 .ed-visual .mo-focus{top:56px;max-width:120px;max-height:138px}.ed-visual .vn-people-buttons{position:relative}.ed-visual .vn-people-buttons b,.ed-visual .vn-verb{position:relative;z-index:5}.ed-visual .vn-flow-scene{height:254px}#ed-preview-receipt{max-width:min(600px,92vw);max-height:85vh;padding:26px;border:1px solid var(--ed-line)}#ed-preview-receipt button{background:var(--ed-accent);color:white;border:0;padding:12px 20px;cursor:pointer}html #website-view{padding-top:0!important}@media(max-width:700px){.ed-visual .mo-focus{top:51px;max-width:98px;max-height:113px}.ed-visual .vn-flow-scene{height:218px}}
-.site-bar{top:0!important}.ed-home h1,.ed-home h2{text-wrap:balance}.ed-phrase{display:inline-block}.ed-observation .mo-focus{max-width:120px;max-height:138px;top:56px}@media(max-width:700px){.ed-observation .mo-focus{max-width:98px;max-height:113px;top:51px}.ed-home h1 br{display:initial}.ed-facility-tabs button{word-break:keep-all;overflow-wrap:normal}.ed-two-index h2 br{display:initial}}
+.site-bar{top:0!important}.ed-home h1,.ed-home h2{text-wrap:balance}.ed-phrase{display:inline-block;white-space:nowrap}.ed-observation .mo-focus{max-width:120px;max-height:138px;top:56px}@media(max-width:700px){.ed-observation .mo-focus{max-width:98px;max-height:113px;top:51px}.ed-home h1 br{display:initial}.ed-facility-tabs button{word-break:keep-all;overflow-wrap:normal}.ed-two-index h2 br{display:initial}}
 
 .pn-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;grid-column:1/-1;border-bottom:1px solid #b9cbd1;padding-bottom:14px;margin-bottom:20px;font-size:13px;color:#365e71}
 .pn-tools button{background:#fff;color:#183d50;border:1px solid #7696a3;border-radius:3px;padding:10px 14px;min-height:44px;font:inherit;cursor:pointer;flex-shrink:0}
@@ -150,3 +150,13 @@ body.cm-modal-open{overflow:hidden}
 @media(max-width:360px){.cm-stages button b{font-size:9px;white-space:nowrap}}
 
 .site-bar{top:0!important}.preview-toolbar,.lab-strip,.ed-toolbar{display:none!important}#website-view{padding-top:0!important}
+
+/* Keep complete Japanese phrases together after copy updates. */
+.ac-card h3>span,#ac-dialog-title>span{display:inline-block;white-space:nowrap}
+@media(max-width:360px){.ac-intro h1{font-size:28px!important}}
+
+#team .svc4>div{min-width:0;white-space:normal;overflow-wrap:anywhere}
+#team .team-coordinator .caption{color:#d5e4e8}
+@media(max-width:520px){#cases .ac-cost-grid .ac-card{grid-template-columns:68px minmax(0,1fr);gap:12px}#cases .ac-cost-grid .ac-card h3>span{white-space:normal;overflow-wrap:normal}}
+
+#team .svc4{column-gap:24px;row-gap:18px}#team .svc4>div{padding-right:0;line-height:1.8}
