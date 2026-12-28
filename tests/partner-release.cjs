@@ -6,7 +6,7 @@ const checks=[];function ck(name,pass,detail){checks.push({name,pass:!!pass,deta
  for(const [label,width,height] of [['desktop',1440,1000],['iphone',390,844],['small',320,568]]){
   const p=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'}),errors=[];
   p.on('pageerror',e=>errors.push(e.message));
-  await p.goto(base);await p.locator('.vn-hero').waitFor();
+  await p.goto(base);await p.locator('.ed-hero').waitFor();
   ck(label+'/logo',await p.locator('.brand-link').evaluate(e=>parseFloat(getComputedStyle(e.querySelector('span')).fontSize)>parseFloat(getComputedStyle(e).fontSize)));
   ck(label+'/single-form',await p.locator('#req').count()===1);
   ck(label+'/no-review-ui',!(/試作|B案|3案の比較|変更前を見る/.test(await p.locator('body').innerText())));
