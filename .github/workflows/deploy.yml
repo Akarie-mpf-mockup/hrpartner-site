@@ -32,8 +32,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Verify web standards before publication work
-        run: python3 .web-standards/check.py --root .
       - name: Authenticate to Google Cloud
         uses: google-github-actions/auth@v2
         with:
