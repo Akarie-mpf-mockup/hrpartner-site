@@ -33,7 +33,7 @@ export const pages = {
 for (const article of articles) pages[`column/${article.slug}`] = [article.title, article.description]
 const root = 'https://hrpartner.robottte.com/'
 const request =
-  'https://robottte-documents-18173134733.asia-northeast1.run.app/request/?services=hr-partner'
+  'https://robottte-documents-18173134733.asia-northeast1.run.app/request/?services=hr-partner&from=hr-partner'
 const chat = 'https://hrchat.robottte.com/'
 const chatDocuments = request.replace('hr-partner', 'hr-chat')
 const mail = (topic) =>
